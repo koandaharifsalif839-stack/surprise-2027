@@ -1,0 +1,270 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#08051d">
+<title>Surprise magique 2027</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ min-height:100vh;
+ background:radial-gradient(circle at top,#24105a,#08051d 65%);
+ color:white;
+ font-family:Arial,sans-serif;
+ text-align:center;
+ overflow-x:hidden;
+}
+canvas{
+ position:fixed;
+ inset:0;
+ width:100%;
+ height:100%;
+ pointer-events:none;
+ z-index:0;
+}
+main{
+ position:relative;
+ z-index:2;
+ width:min(92%,520px);
+ margin:0 auto;
+ padding:35px 15px;
+}
+.card{
+ background:rgba(255,255,255,.09);
+ border:1px solid rgba(255,255,255,.25);
+ border-radius:25px;
+ padding:25px 18px;
+ box-shadow:0 0 35px #a000ff55;
+ backdrop-filter:blur(10px);
+}
+h1{
+ color:#ffe36e;
+ font-size:clamp(32px,9vw,48px);
+ text-shadow:0 0 20px #ff8c00;
+}
+h2{color:#ffd86b}
+p{line-height:1.8}
+input{
+ display:block;
+ width:100%;
+ padding:15px;
+ margin:12px 0;
+ border:0;
+ border-radius:12px;
+ font-size:16px;
+}
+button{
+ background:linear-gradient(90deg,#ff008c,#ff9d00,#ffe600);
+ color:#18052b;
+ border:0;
+ border-radius:30px;
+ padding:15px 22px;
+ font-weight:bold;
+ font-size:16px;
+ margin:9px 4px;
+ cursor:pointer;
+}
+button:active{transform:scale(.96)}
+.hidden{display:none}
+.gold{color:#ffe36e}
+#result{
+ font-size:20px;
+ line-height:1.7;
+ animation:appear 1.5s ease;
+}
+@keyframes appear{
+ from{opacity:0;transform:translateY(30px)}
+ to{opacity:1;transform:translateY(0)}
+}
+.footer{font-size:12px;color:#c9bddf;margin-top:25px}
+</style>
+</head>
+
+<body>
+<canvas id="fireworks"></canvas>
+
+<main>
+ <div class="card" id="welcome">
+  <div style="font-size:65px">🎁✨🎆</div>
+  <h1>SURPRISE 2027</h1>
+  <h2>Une surprise t'attend !</h2>
+  <p>
+   Cette nouvelle année cache un message spécial
+   qui t'est destiné.
+  </p>
+  <p class="gold">Es-tu prêt(e) à découvrir ton vœu ?</p>
+  <button onclick="openForm()">OUVRIR MA SURPRISE 🎁</button>
+ </div>
+
+ <div class="card hidden" id="form">
+  <div style="font-size:55px">🌟</div>
+  <h1>Bienvenue !</h1>
+  <p>Avant de découvrir ton message, dis-nous comment tu t'appelles.</p>
+  <input id="prenom" placeholder="Entre ton prénom" maxlength="35">
+  <input id="nom" placeholder="Entre ton nom" maxlength="35">
+  <button onclick="showWish()">DÉCOUVRIR MON VŒU ❤️</button>
+ </div>
+
+ <div class="card hidden" id="final">
+  <div style="font-size:65px">🎆🎉🥂</div>
+  <h1>BONNE ANNÉE 2027 !</h1>
+  <div id="result"></div>
+  <p class="gold">
+   Que Dieu illumine ton chemin et protège ta famille.
+  </p>
+  <p>
+   Santé, bonheur, réussite, prospérité,
+   amour et paix pour cette nouvelle année !
+  </p>
+  <h2>✨ MEILLEURS VŒUX ✨</h2>
+  <button onclick="startMusic()">🎵 Musique</button>
+  <button onclick="shareWhatsApp()">📲 Partager sur WhatsApp</button>
+  <p class="footer">Une pensée spéciale pour toi ❤️</p>
+ </div>
+
+ <p class="footer">© Surprise magique 2027</p>
+</main>
+
+<script>
+// Navigation
+function openForm(){
+ document.getElementById("welcome").classList.add("hidden");
+ document.getElementById("form").classList.remove("hidden");
+ startMusic();
+}
+
+function showWish(){
+ const p=document.getElementById("prenom").value.trim();
+ const n=document.getElementById("nom").value.trim();
+
+ if(!p || !n){
+  alert("Entre ton prénom et ton nom pour continuer !");
+  return;
+ }
+
+ const safeName=document.createElement("span");
+ safeName.textContent=p+" "+n;
+
+ const result=document.getElementById("result");
+ result.replaceChildren();
+ const line=document.createElement("p");
+ line.textContent="🎊 Bonne année, "+safeName.textContent+" ! 🎊";
+ result.appendChild(line);
+
+ const wish=document.createElement("p");
+ wish.textContent="Que 2027 soit une année exceptionnelle pour toi. Que tes projets réussissent, que tes efforts soient récompensés et que chaque jour t'apporte une nouvelle raison de sourire.";
+ result.appendChild(wish);
+
+ document.getElementById("form").classList.add("hidden");
+ document.getElementById("final").classList.remove("hidden");
+
+ launchFireworks();
+}
+
+// Musique originale créée avec Web Audio
+let audioCtx=null;
+let musicTimer=null;
+let noteIndex=0;
+
+function startMusic(){
+ if(musicTimer) return;
+ try{
+  audioCtx=audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+  audioCtx.resume();
+  const notes=[523,659,784,659,587,698,880,784];
+  musicTimer=setInterval(()=>{
+   const osc=audioCtx.createOscillator();
+   const gain=audioCtx.createGain();
+   osc.type="sine";
+   osc.frequency.value=notes[noteIndex%notes.length];
+   gain.gain.setValueAtTime(.0001,audioCtx.currentTime);
+   gain.gain.exponentialRampToValueAtTime(.10,audioCtx.currentTime+.04);
+   gain.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+.30);
+   osc.connect(gain);
+   gain.connect(audioCtx.destination);
+   osc.start();
+   osc.stop(audioCtx.currentTime+.32);
+   noteIndex++;
+  },380);
+ }catch(e){
+  alert("La musique n'est pas disponible sur ce navigateur.");
+ }
+}
+
+// Partage WhatsApp
+function shareWhatsApp(){
+ const p=document.getElementById("prenom").value.trim();
+ const n=document.getElementById("nom").value.trim();
+ const url=window.location.href;
+ const message="🎁 Une surprise spéciale t'attend pour 2027 ! Ouvre ce lien et découvre ton vœu personnalisé 🎆❤️ "+url;
+ window.open("https://wa.me/?text="+encodeURIComponent(message),"_blank");
+}
+
+// Feux d'artifice
+const canvas=document.getElementById("fireworks");
+const ctx=canvas.getContext("2d");
+let W,H;
+let particles=[];
+
+function resize(){
+ W=canvas.width=window.innerWidth;
+ H=canvas.height=window.innerHeight;
+}
+window.addEventListener("resize",resize);
+resize();
+
+function burst(x,y){
+ const colors=["#ff1744","#ffeb3b","#00e5ff","#ff00ff","#76ff03","#ff9100"];
+ const color=colors[Math.floor(Math.random()*colors.length)];
+ for(let i=0;i<65;i++){
+  const a=Math.random()*Math.PI*2;
+  const speed=Math.random()*5+1;
+  particles.push({
+   x,y,
+   vx:Math.cos(a)*speed,
+   vy:Math.sin(a)*speed,
+   life:90,
+   color
+  });
+ }
+}
+
+function launchFireworks(){
+ for(let i=0;i<5;i++){
+  setTimeout(()=>burst(Math.random()*W,Math.random()*H*.55+50),i*400);
+ }
+}
+
+function animate(){
+ ctx.clearRect(0,0,W,H);
+ for(let i=particles.length-1;i>=0;i--){
+  const p=particles[i];
+  p.x+=p.vx;
+  p.y+=p.vy;
+  p.vy+=.035;
+  p.vx*=.99;
+  p.life--;
+  ctx.globalAlpha=Math.max(0,p.life/90);
+  ctx.fillStyle=p.color;
+  ctx.beginPath();
+  ctx.arc(p.x,p.y,2.5,0,Math.PI*2);
+  ctx.fill();
+  if(p.life<=0)particles.splice(i,1);
+ }
+ ctx.globalAlpha=1;
+ requestAnimationFrame(animate);
+}
+animate();
+
+setInterval(()=>{
+ if(!document.hidden && Math.random()>.3){
+  burst(Math.random()*W,Math.random()*H*.5+40);
+ }
+},1800);
+</script>
+</body>
+</html>
